@@ -3,9 +3,11 @@ package com.siaglobe.siadesk;
 
 import android.app.Activity;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -23,8 +25,9 @@ import java.util.Locale;
  * Плитки хранятся на локальной странице file:///android_asset/www/index.html.
  * Логин, пароль и ключ устройства вводятся только на удалённой странице /m.
  * JS-мостик существует лишь на локальной странице и умеет одно: проверить
- * адрес и открыть http(s)://<host>:<port>/m. Перед загрузкой /m мостик
- * снимается, файловый и content-доступ в WebView выключены.
+ * адрес, порт и режим доступа (view/full) и открыть /m выбранного ПК.
+ * Перед загрузкой /m мостик снимается, файловый и content-доступ в WebView
+ * выключены. Высота системной клавиатуры учитывается как нижний отступ.
  */
 public class MainActivity extends Activity {
     private static final String TILE_PAGE = "file:///android_asset/www/index.html";
@@ -35,6 +38,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private View customView;
     private WebChromeClient.CustomViewCallback customCallback;
+    private int lastImeBottom;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +50,28 @@ public class MainActivity extends Activity {
         getSharedPreferences("siadesk", MODE_PRIVATE).edit().clear().apply();
 
         root = new FrameLayout(this);
+        // Полноэкранный режим не даёт adjustResize сам по себе. Поэтому
+        // резервируем под системную клавиатуру её фактическую высоту:
+        // WebView становится ниже, и поле ввода / удалённый экран видны над ней.
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                int ime;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    ime = insets.getInsets(WindowInsets.Type.ime()).bottom;
+                } else {
+                    int bottom = insets.getSystemWindowInsetBottom();
+                    int nav = insets.getStableInsetBottom();
+                    ime = bottom > nav ? bottom - nav : 0;
+                }
+                if (ime != lastImeBottom) {
+                    lastImeBottom = ime;
+                    root.setPadding(0, 0, 0, ime);
+                    if (ime == 0) hideSystemUi();
+                }
+                return insets;
+            }
+        });
         webView = new WebView(this);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -97,6 +123,7 @@ public class MainActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        root.requestApplyInsets();
 
         showTiles();
         hideSystemUi();
@@ -109,11 +136,12 @@ public class MainActivity extends Activity {
      */
     private final class TilesBridge {
         @JavascriptInterface
-        public String openServer(String hostText, String portText) {
+        public String openServer(String hostText, String portText, String accessText) {
             final String base = normalizeServer(hostText, portText);
             if (base == null) return "Укажите адрес компьютера и порт (1–65535).";
+            final boolean viewOnly = "view".equalsIgnoreCase(accessText == null ? "" : accessText.trim());
             runOnUiThread(new Runnable() {
-                public void run() { loadServer(base); }
+                public void run() { loadServer(base, viewOnly); }
             });
             return "";
         }
@@ -136,12 +164,12 @@ public class MainActivity extends Activity {
         webView.loadUrl(TILE_PAGE);
     }
 
-    private void loadServer(String base) {
+    private void loadServer(String base, boolean viewOnly) {
         // На удалённой странице остаётся только возврат к плиткам.
         webView.removeJavascriptInterface(BRIDGE);
         webView.removeJavascriptInterface(RETURN_BRIDGE);
         webView.addJavascriptInterface(new ReturnBridge(), RETURN_BRIDGE);
-        webView.loadUrl(base + "/m");
+        webView.loadUrl(base + "/m" + (viewOnly ? "?access=view" : ""));
     }
 
     private boolean isTilePage(String url) {

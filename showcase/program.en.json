@@ -7,7 +7,7 @@
   "description": [
     {
       "title": "Saved-computer tiles",
-      "text": "Each tile shows a desktop preview and coloured lines for the folder, name, address and port. Folders, search, tile and list views, and adding or editing connections are included."
+      "text": "Each tile shows a desktop preview and coloured lines for the folder, name, address and port. The tile button switches between full access (blue mouse) and view only (orange crossed-out eye). Folders, search, tile and list views are included."
     },
     {
       "title": "Sign in on the service page",
@@ -28,8 +28,8 @@
       "text": "Internet and network state only. Built-in APK installation and its permission are gone; app data backup is disabled."
     },
     {
-      "title": "Trusted network or VPN",
-      "text": "Direct connections by IP use unencrypted HTTP/WS. Use a trusted local network or VPN; use a domain name for HTTPS."
+      "title": "Keyboard does not cover the screen",
+      "text": "While typing, the remote desktop rises into the visible area above the system keyboard and returns to full screen when the keyboard closes. For IP connections, use a trusted network or VPN."
     }
   ],
   "themes": [

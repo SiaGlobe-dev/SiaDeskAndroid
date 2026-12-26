@@ -1,12 +1,14 @@
 /* MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SIA GLOBE Ecosystem · Source: https://siaplc.ru · MANIFEST-CODE-MIT */
 /* Экран сохранённых компьютеров. Плитка открывает /m через безопасный мостик SiaApp.openServer.
-   Здесь хранятся только название, папка, адрес и порт. Логин, пароль и ключ не запрашиваются. */
+   Здесь хранятся только название, папка, адрес, порт и режим доступа view/full.
+   Логин, пароль и ключ не запрашиваются. */
 'use strict';
 
 const $ = id => document.getElementById(id);
 const DEFAULT_PORT = 48803;
 const MONITOR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>';
-const EYE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18 M10.6 5.2A10.8 10.8 0 0 1 12 5c4.4 0 8 3.3 10 7-0.9 1.6-2.2 3.2-3.8 4.4 M6.3 6.3C4.2 7.8 2.8 10 2 12c2 3.7 5.6 7 10 7 1.5 0 3-.4 4.3-1 M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const MOUSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a8.4 8.4 0 0 0-8.4 8.4v3.2a8.4 8.4 0 0 0 16.8 0v-3.2A8.4 8.4 0 0 0 12 2z"/><path d="M12 6v4.8"/></svg>';
 
 let CONNS = [];
 let FOLDERS = [];
@@ -44,8 +46,9 @@ function cleanPort(v){
   return (Number.isInteger(n) && n >= 1 && n <= 65535) ? n : 0;
 }
 
-/** Белый список полей. Старые login, password, access, mode, quality, fps, scale
-    и прочие поля встроенного просмотрщика отбрасываются при первом же чтении. */
+/** Белый список полей. Старые login, password, mode, quality, fps, scale
+    и прочие поля встроенного просмотрщика отбрасываются при первом же чтении.
+    access — только наш режим «view» / «full». */
 function cleanConnection(raw){
   if(!raw || typeof raw !== 'object') return null;
   const name = String(raw.name == null ? '' : raw.name).trim();
@@ -53,13 +56,14 @@ function cleanConnection(raw){
   if(!name || !host) return null;
   let port = cleanPort(raw.port);
   if(!port) port = /^https:\/\//i.test(host) ? 443 : DEFAULT_PORT;
-  return { name:name, group:String(raw.group == null ? '' : raw.group).trim(), host:host, port:port };
+  return { name:name, group:String(raw.group == null ? '' : raw.group).trim(), host:host, port:port,
+           access:raw.access === 'view' ? 'view' : 'full' };
 }
 
 function saveData(){
   try{
     localStorage.setItem('siadesk_data', JSON.stringify({
-      connections: CONNS.map(function(c){ return { name:c.name, group:c.group || '', host:c.host, port:c.port }; }),
+      connections: CONNS.map(function(c){ return { name:c.name, group:c.group || '', host:c.host, port:c.port, access:c.access === 'view' ? 'view' : 'full' }; }),
       folders: FOLDERS.map(function(f){ return { name:f.name, parent:f.parent || '' }; }),
       root_name: ROOT_NAME
     }));
@@ -97,12 +101,12 @@ function loadData(){
       });
     }
     if(d && Array.isArray(d.connections)){
-      const allowed = { name:1, group:1, host:1, port:1 };
+      const allowed = { name:1, group:1, host:1, port:1, access:1 };
       d.connections.forEach(function(rawc){
         if(!rawc || typeof rawc !== 'object'){ dirty = true; return; }
         let group = String(rawc.group == null ? '' : rawc.group).trim();
         if(!group && rawc.folderId != null) group = idToName[String(rawc.folderId)] || '';
-        const c = cleanConnection({ name:rawc.name, host:rawc.host, port:rawc.port, group:group });
+        const c = cleanConnection({ name:rawc.name, host:rawc.host, port:rawc.port, group:group, access:rawc.access });
         if(!c){ dirty = true; return; }
         if(Object.keys(rawc).some(function(k){ return !allowed[k]; })) dirty = true;
         if(CONNS.some(function(x){ return x.name === c.name; })){ dirty = true; return; }
@@ -221,7 +225,7 @@ function openConnection(c){
     return;
   }
   let err = '';
-  try{ err = bridge.openServer(String(c.host), String(c.port)); }
+  try{ err = bridge.openServer(String(c.host), String(c.port), c.access === 'view' ? 'view' : 'full'); }
   catch(e){ toast('Не удалось открыть сервер: ' + e.message, 'err'); return; }
   if(err) toast(String(err), 'err');
 }
@@ -232,20 +236,37 @@ function addGear(el, cls, name){
   gear.addEventListener('click', function(e){ e.stopPropagation(); openConnSettings(name); });
   el.appendChild(gear);
 }
+function accessButton(c, cls){
+  const view = c.access === 'view';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tile-access ' + (cls || '') + (view ? ' view' : ' full');
+  b.innerHTML = view ? EYE_OFF_SVG : MOUSE_SVG;
+  b.title = view ? 'Режим: только просмотр. Нажмите для полного доступа.'
+                 : 'Режим: полный доступ. Нажмите для просмотра без управления.';
+  b.setAttribute('aria-label', c.name + ': ' + (view ? 'только просмотр' : 'полный доступ') + '. Переключить режим');
+  b.setAttribute('aria-pressed', view ? 'true' : 'false');
+  b.addEventListener('click', function(e){
+    e.stopPropagation();
+    c.access = view ? 'full' : 'view';
+    saveData();
+    renderPcList();
+    toast(c.access === 'view' ? 'Только просмотр: ' + c.name : 'Полный доступ: ' + c.name, c.access === 'view' ? '' : 'ok');
+  });
+  return b;
+}
 function tileEl(c){
   const el = document.createElement('div'); el.className = 'pc-tile'; el.tabIndex = 0;
   el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Открыть ' + c.name + ', ' + displayAddr(c));
-  el.innerHTML = '<div class="pc-tile-top"><button type="button" class="tile-open" title="Открыть страницу входа SiaDesk">' + EYE_SVG
-    + '</button><button type="button" class="tile-gear" title="Настройки подключения" aria-label="Настройки подключения">⋮</button></div>'
+  el.innerHTML = '<div class="pc-tile-top"><button type="button" class="tile-gear" title="Настройки подключения" aria-label="Настройки подключения">⋮</button></div>'
     + '<div class="pc-thumb" aria-hidden="true"></div>'
     + '<div class="pc-bands"><div class="pc-band pc-folder"></div><div class="pc-band pc-band-name"></div><div class="pc-band pc-host"></div><div class="pc-port"></div></div>';
   el.querySelector('.pc-folder').textContent = c.group || ROOT_NAME;
   el.querySelector('.pc-band-name').textContent = c.name;
   el.querySelector('.pc-host').textContent = c.host;
   el.querySelector('.pc-port').textContent = String(c.port);
-  const openBtn = el.querySelector('.tile-open');
-  openBtn.setAttribute('aria-label', 'Открыть ' + c.name);
-  openBtn.addEventListener('click', function(e){ e.stopPropagation(); openConnection(c); });
+  const top = el.querySelector('.pc-tile-top');
+  top.insertBefore(accessButton(c, ''), top.firstChild);
   const menuBtn = el.querySelector('.tile-gear');
   menuBtn.addEventListener('click', function(e){ e.stopPropagation(); openConnSettings(c.name); });
   el.addEventListener('click', function(){ openConnection(c); });
@@ -261,6 +282,7 @@ function rowEl(c){
   el.innerHTML = '<div class="pc-thumb-sm">' + MONITOR_SVG + '</div><div class="pc-info"><div class="pc-name"></div><div class="pc-addr"></div></div>';
   el.querySelector('.pc-name').textContent = c.name;
   el.querySelector('.pc-addr').textContent = displayAddr(c);
+  el.appendChild(accessButton(c, 'row-access'));
   addGear(el, 'row-gear', c.name);
   el.addEventListener('click', function(){ openConnection(c); });
   el.addEventListener('keydown', function(e){
