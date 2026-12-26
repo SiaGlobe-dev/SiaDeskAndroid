@@ -1,0 +1,80 @@
+<!-- SiaPLC-AiStudio · SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT · MANIFEST-FOOTER-MIT -->
+<!DOCTYPE html>
+<!-- MIT License · Copyright (c) 2026 Elena Me, SiaGlobe, SIA GLOBE Ecosystem · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SiaDesk — компьютеры</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="side" aria-label="Папки подключений">
+    <h1 class="side-h1">SiaDesk</h1>
+    <div class="side-sub">Удалённый рабочий стол</div>
+    <div class="side-title">Папки</div>
+    <div class="side-tools">
+      <button id="btn-add-folder" class="ghost" type="button">＋ Папка</button>
+      <button id="btn-edit-folder" class="ghost" type="button">Переименовать</button>
+      <button id="btn-del-folder" class="ghost" type="button">Удалить</button>
+    </div>
+    <nav id="tree" class="tree"></nav>
+    <div class="hint" id="side-msg" aria-live="polite"></div>
+  </aside>
+
+  <main class="main">
+    <div class="pc-toolbar">
+      <input type="search" id="pc-search" placeholder="Поиск компьютера…" aria-label="Поиск компьютера по имени или адресу" autocomplete="off" spellcheck="false">
+      <button id="btn-add" class="add-btn" type="button">＋ Компьютер</button>
+      <div class="view-toggle" role="group" aria-label="Вид списка">
+        <button id="view-icons" class="vt active" type="button" title="Плитками" aria-pressed="true">▦ <span>Плитки</span></button>
+        <button id="view-details" class="vt" type="button" title="Списком" aria-pressed="false">≡ <span>Список</span></button>
+      </div>
+    </div>
+
+    <section class="card" id="pc-view" aria-labelledby="pc-title">
+      <div class="pc-head" id="pc-title">Все компьютеры</div>
+      <div id="pc-list" class="pc-grid"></div>
+    </section>
+
+    <footer class="legal-footer">
+      <div class="legal-company">SIA GLOBE © 2026</div>
+      <div class="legal-about">Сайт: <a href="https://siaplc.ru" target="_blank" rel="noopener">siaplc.ru</a> · Разработчик: Elena Me, SiaGlobe · Лицензия: MIT</div>
+    </footer>
+  </main>
+</div>
+
+<!-- Экран подключения: только адрес компьютера. Логин и пароль вводятся на /m. -->
+<div class="modal-full hidden" id="conn-modal" role="dialog" aria-modal="true" aria-labelledby="conn-modal-title">
+  <form id="conn-form" novalidate>
+    <div class="full-head">
+      <h2 id="conn-modal-title">Новое подключение</h2>
+      <button id="conn-modal-close" class="ghost" type="button" title="Закрыть" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="full-body">
+      <div class="row">
+        <div><label for="cm-name">Название компьютера</label><input type="text" id="cm-name" maxlength="80" placeholder="например: Домашний ПК" autocomplete="off"></div>
+        <div><label for="cm-group">Папка</label><input type="text" id="cm-group" list="groups-list" maxlength="80" placeholder="Клиенты" autocomplete="off"><datalist id="groups-list"></datalist></div>
+      </div>
+      <div class="row">
+        <div class="host-field"><label for="cm-host">IP-адрес или имя компьютера</label><input type="text" id="cm-host" placeholder="192.168.1.10" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+        <div class="port-field"><label for="cm-port">Порт SiaDeskService</label><input type="number" id="cm-port" min="1" max="65535" step="1" value="48803" inputmode="numeric"></div>
+      </div>
+      <p class="input-hint">Плитка откроет страницу входа SiaDesk по адресу <b>http://адрес:порт/m</b>. Логин, пароль и ключ устройства вводятся на самой странице и в приложении не хранятся.</p>
+      <div class="row form-actions">
+        <button type="submit" id="cm-save">Сохранить</button>
+        <button type="button" id="cm-delete" class="ghost danger">Удалить</button>
+        <button type="button" id="cm-close" class="ghost">Отмена</button>
+      </div>
+      <div id="cm-msg" class="hint" role="alert"></div>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

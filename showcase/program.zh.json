@@ -1,0 +1,44 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaDeskAndroid",
+  "lang": "zh",
+  "title": "SiaDesk — Android 上的电脑磁贴",
+  "summary": "SiaDesk 远程电脑通讯录：文件夹、搜索和清晰的磁贴。点击磁贴会打开所选电脑上 SiaDeskService 的标准 /m 登录页，用手机查看并控制电脑。",
+  "description": [
+    {
+      "title": "保存的电脑磁贴",
+      "text": "每块磁贴都有桌面预览，以及文件夹、名称、地址和端口的彩色条。支持文件夹、搜索、磁贴与列表视图，以及添加和编辑连接。"
+    },
+    {
+      "title": "在服务页面登录",
+      "text": "橙色眼睛按钮打开所选电脑的 /m。登录名、密码和设备密钥在 SiaDeskService 页面输入；应用外壳不请求也不保存它们。"
+    },
+    {
+      "title": "升级不丢失地址簿",
+      "text": "0.6.4 使用相同包名和签名覆盖安装 SiaDeskAndroid 0.6.x。已保存的文件夹和磁贴会自动迁移，旧的已保存密码会被清除。"
+    }
+  ],
+  "features": [
+    {
+      "title": "密码只在 /m 页面",
+      "text": "远程页面无法访问本地磁贴桥接。登录名和密码属于服务页面；“全部记住”由用户自行选择。"
+    },
+    {
+      "title": "最少权限",
+      "text": "只需要网络和网络状态权限。内置 APK 安装及其权限已移除；应用数据备份已禁用。"
+    },
+    {
+      "title": "可信网络或 VPN",
+      "text": "按 IP 直连使用未加密的 HTTP/WS。请使用可信的本地网络或 VPN；HTTPS 请使用域名。"
+    }
+  ],
+  "themes": [
+    {
+      "id": "main",
+      "title": "电脑磁贴地址簿",
+      "preview": "preview-main.webp",
+      "screen": "screen-main.png"
+    }
+  ],
+  "tags": ["Android", "SiaDesk", "磁贴", "通讯录", "远程桌面", "APK"]
+}

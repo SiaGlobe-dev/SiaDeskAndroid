@@ -1,0 +1,44 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaDeskAndroid",
+  "lang": "en",
+  "title": "SiaDesk — computers as tiles on Android",
+  "summary": "The SiaDesk remote-computer address book: folders, search and clear tiles. Tapping a tile opens the standard /m sign-in page of SiaDeskService on the selected PC — screen view and control from the phone.",
+  "description": [
+    {
+      "title": "Saved-computer tiles",
+      "text": "Each tile shows a desktop preview and coloured lines for the folder, name, address and port. Folders, search, tile and list views, and adding or editing connections are included."
+    },
+    {
+      "title": "Sign in on the service page",
+      "text": "The orange eye button opens /m on the chosen PC. Login, password and device key are entered on the SiaDeskService page itself; the app shell neither asks for nor stores them."
+    },
+    {
+      "title": "Upgrade without losing the book",
+      "text": "Version 0.6.4 installs over SiaDeskAndroid 0.6.x with the same package and signature. Saved folders and tiles are migrated automatically; old stored passwords are removed."
+    }
+  ],
+  "features": [
+    {
+      "title": "Passwords only on /m",
+      "text": "The remote page has no access to the local address-book bridge. Login and password belong to the service page; Remember all is the user's own choice."
+    },
+    {
+      "title": "Minimal permissions",
+      "text": "Internet and network state only. Built-in APK installation and its permission are gone; app data backup is disabled."
+    },
+    {
+      "title": "Trusted network or VPN",
+      "text": "Direct connections by IP use unencrypted HTTP/WS. Use a trusted local network or VPN; use a domain name for HTTPS."
+    }
+  ],
+  "themes": [
+    {
+      "id": "main",
+      "title": "Tile address book of computers",
+      "preview": "preview-main.webp",
+      "screen": "screen-main.png"
+    }
+  ],
+  "tags": ["Android", "SiaDesk", "tiles", "address book", "remote desktop", "APK"]
+}
