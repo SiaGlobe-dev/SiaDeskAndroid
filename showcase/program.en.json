@@ -7,15 +7,15 @@
   "description": [
     {
       "title": "Saved-computer tiles",
-      "text": "Each tile shows a desktop preview and coloured lines for the folder, name, address and port. The tile button switches between full access (blue mouse) and view only (orange crossed-out eye). Folders, search, tile and list views are included."
+      "text": "Each tile shows a desktop preview and coloured lines for the folder, name, address and port. The tile button switches between full access (blue mouse) and view only (orange crossed-out eye). The visual theme is LUMA-1: a warm cream background, dark text and the signature orange accent #E85D00. Folders, search, tile and list views are included."
     },
     {
       "title": "Sign in on the service page",
-      "text": "The orange eye button opens /m on the chosen PC. Login, password and device key are entered on the SiaDeskService page itself; the app shell neither asks for nor stores them."
+      "text": "The mode button switches between full access and view only. Tapping the tile itself opens /m on the chosen PC. Login, password and device key are entered on the SiaDeskService page itself; the app shell neither asks for nor stores them."
     },
     {
       "title": "Upgrade without losing the book",
-      "text": "Version 0.6.4 installs over SiaDeskAndroid 0.6.x with the same package and signature. Saved folders and tiles are migrated automatically; old stored passwords are removed."
+      "text": "Version 0.6.7 installs over SiaDeskAndroid 0.6.x with the same package and signature. Saved folders and tiles are migrated automatically; old stored passwords are removed."
     }
   ],
   "features": [
@@ -28,8 +28,8 @@
       "text": "Internet and network state only. Built-in APK installation and its permission are gone; app data backup is disabled."
     },
     {
-      "title": "Keyboard does not cover the screen",
-      "text": "While typing, the remote desktop rises into the visible area above the system keyboard and returns to full screen when the keyboard closes. For IP connections, use a trusted network or VPN."
+      "title": "Its own keyboard keeps the scale",
+      "text": "In a remote session the Keyboard button opens SiaDesk's own compact keyboard over the bottom panel. It does not call the system keyboard or change the chosen picture scale. Russian and English layouts, large keys, Shift, digits and symbols, Backspace with repeat, and Enter are available. For IP connections, use a trusted network or VPN."
     }
   ],
   "themes": [
@@ -40,5 +40,14 @@
       "screen": "screen-main.png"
     }
   ],
-  "tags": ["Android", "SiaDesk", "tiles", "address book", "remote desktop", "APK"]
+  "tags": [
+    "Android",
+    "SiaDesk",
+    "tiles",
+    "address book",
+    "remote desktop",
+    "APK"
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaDeskAndroid",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaDeskAndroid/releases"
 }

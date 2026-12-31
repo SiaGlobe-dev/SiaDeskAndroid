@@ -246,6 +246,11 @@ function accessButton(c, cls){
                  : 'Режим: полный доступ. Нажмите для просмотра без управления.';
   b.setAttribute('aria-label', c.name + ': ' + (view ? 'только просмотр' : 'полный доступ') + '. Переключить режим');
   b.setAttribute('aria-pressed', view ? 'true' : 'false');
+  /* Кнопка режима лежит поверх плитки. Гасим начало жеста, чтобы родитель
+     никогда не воспринял нажатие на глаз/мышь как открытие компьютера. */
+  ['pointerdown', 'touchstart', 'mousedown'].forEach(function(evt){
+    b.addEventListener(evt, function(e){ e.stopPropagation(); }, { passive: true });
+  });
   b.addEventListener('click', function(e){
     e.stopPropagation();
     c.access = view ? 'full' : 'view';
@@ -256,11 +261,18 @@ function accessButton(c, cls){
   return b;
 }
 function tileEl(c){
-  const el = document.createElement('div'); el.className = 'pc-tile'; el.tabIndex = 0;
-  el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Открыть ' + c.name + ', ' + displayAddr(c));
+  const el = document.createElement('div'); el.className = 'pc-tile';
   el.innerHTML = '<div class="pc-tile-top"><button type="button" class="tile-gear" title="Настройки подключения" aria-label="Настройки подключения">⋮</button></div>'
     + '<div class="pc-thumb" aria-hidden="true"></div>'
     + '<div class="pc-bands"><div class="pc-band pc-folder"></div><div class="pc-band pc-band-name"></div><div class="pc-band pc-host"></div><div class="pc-port"></div></div>';
+  /* Отдельная кнопка открытия под содержимым. Кнопки режима и настроек —
+     её соседи поверх неё, а не вложенные элементы и не часть обработчика плитки. */
+  const opener = document.createElement('button');
+  opener.type = 'button';
+  opener.className = 'tile-open';
+  opener.setAttribute('aria-label', 'Открыть ' + c.name + ', ' + displayAddr(c));
+  opener.addEventListener('click', function(){ openConnection(c); });
+  el.insertBefore(opener, el.firstChild);
   el.querySelector('.pc-folder').textContent = c.group || ROOT_NAME;
   el.querySelector('.pc-band-name').textContent = c.name;
   el.querySelector('.pc-host').textContent = c.host;
@@ -269,11 +281,6 @@ function tileEl(c){
   top.insertBefore(accessButton(c, ''), top.firstChild);
   const menuBtn = el.querySelector('.tile-gear');
   menuBtn.addEventListener('click', function(e){ e.stopPropagation(); openConnSettings(c.name); });
-  el.addEventListener('click', function(){ openConnection(c); });
-  el.addEventListener('keydown', function(e){
-    if(e.target !== el) return;
-    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openConnection(c); }
-  });
   return el;
 }
 function rowEl(c){
